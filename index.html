@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f0e8">
+<title>UnCent Bruxelles</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--paper:#f4f0e8;--ink:#252722;--muted:#77766e;--line:#d8d1c4;--red:#9d3e32;--card:#fffdf8;--gold:#b39a69}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif}
+header{padding:28px 20px 20px;border-bottom:1px solid var(--line);max-width:980px;margin:auto}
+.kicker{font:11px/1.4 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(34px,8vw,56px);font-weight:400;letter-spacing:-.045em;margin:8px 0 2px}
+.sub{font:12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+main{max-width:980px;margin:auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
+.stat{background:var(--card);border:1px solid var(--line);padding:12px 10px}
+.stat strong{display:block;font-size:25px;font-weight:400}.stat span{font:10px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+button,.button{border:1px solid var(--ink);background:var(--ink);color:white;padding:11px 14px;font:12px Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
+button.secondary,.button.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--card);border:1px solid var(--line);padding:16px;margin:14px 0}
+h2{font-size:23px;font-weight:400;margin:0 0 12px}
+p.note{font:13px/1.5 Arial,sans-serif;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);background:#fffefa;color:var(--ink);font:14px Arial,sans-serif;border-radius:0}
+label{display:block;font:11px Arial,sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:10px 0 5px}
+.importrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diamond-wrap{overflow-x:auto;padding:8px 0}
+#diamond{display:block;margin:auto;max-width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}
+.tile{border:1px solid var(--line);background:#fffefa;padding:8px;min-width:0}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;background:#e8e1d5;display:block}
+.tile .num{font-size:20px;margin:6px 0 2px}
+.tile small{font:10px Arial,sans-serif;color:var(--muted)}
+.tile button{width:100%;margin-top:7px;padding:8px}
+.hidden{display:none!important}
+#photoPreview{width:100%;max-height:250px;object-fit:contain;background:#eee8dd}
+footer{padding:25px 20px 40px;text-align:center;color:var(--muted);font:11px Arial,sans-serif}
+@media(min-width:700px){main{padding:28px}.panel{padding:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">UnCent Bruxelles · Inventaire photographique</div>
+ <h1>UnCent Bruxelles</h1>
+ <div class="sub">100 numbers · 100 doors · One city</div>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><strong id="countPhotos">0</strong><span>Fotos guardadas</span></div>
+  <div class="stat"><strong id="countNumbers">0</strong><span>Números cubiertos</span></div>
+  <div class="stat"><strong id="countChosen">0</strong><span>Fotos elegidas</span></div>
+ </section>
+ <nav>
+  <button data-tab="collection">Colección</button>
+  <button class="secondary" data-tab="diamond">Rombo</button>
+  <button class="secondary" data-tab="backup">Copias de seguridad</button>
+ </nav>
+
+ <section id="collection" class="tab">
+  <div class="panel">
+   <h2>Incorporar fotografías</h2>
+   <p class="note">Selecciona imágenes de tu fototeca. La app intentará leer fecha y coordenadas GPS de los metadatos originales. Las fotos y los datos se guardan en este navegador, en este dispositivo.</p>
+   <div class="importrow">
+    <div><label for="assignNumber">Asignar al número</label><select id="assignNumber"></select></div>
+    <div><label for="photoFiles">Elegir fotografías</label><input id="photoFiles" type="file" accept="image/*" multiple></div>
+   </div>
+   <p class="note" id="importStatus" aria-live="polite">Puedes seleccionar varias fotos del mismo portal. Después podrás asignarlas a otros números individualmente.</p>
+  </div>
+  <div class="panel">
+   <h2>Tu colección</h2>
+   <label for="filter">Filtrar</label>
+   <select id="filter"><option value="all">Todos los números</option><option value="with">Con fotografías</option><option value="without">Pendientes</option><option value="chosen">Con foto elegida</option></select>
+   <div id="numberGrid" class="grid" style="margin-top:12px"></div>
+  </div>
+  <div id="detail" class="panel hidden">
+   <h2 id="detailTitle">Número</h2>
+   <div id="detailPhotos"></div>
+   <label for="address">Dirección (Bruxelles)</label><input id="address" placeholder="Rue..., Bruxelles">
+   <label for="notes">Notas</label><textarea id="notes" rows="2" placeholder="Material, tipografía, detalles..."></textarea>
+   <button id="saveDetails" style="margin-top:10px">Guardar ficha</button>
+  </div>
+ </section>
+
+ <section id="diamond" class="tab hidden">
+  <div class="panel">
+   <h2>La composición</h2>
+   <p class="note">Rombo de 100 posiciones: filas de 1 a 10 y después de 9 a 1. La fila central contiene los números 46–55.</p>
+   <div class="diamond-wrap"><svg id="diamondSvg" viewBox="0 0 360 620" width="360" role="img" aria-label="Vista previa del rombo de cien números"></svg></div>
+  </div>
+ </section>
+
+ <section id="backup" class="tab hidden">
+  <div class="panel">
+   <h2>Copias de seguridad</h2>
+   <p class="note">Exporta un archivo ZIP con las fotografías y los datos. Guárdalo en Archivos o iCloud Drive. Hazlo con frecuencia: los datos del navegador no sustituyen una copia externa.</p>
+   <button id="exportBackup">Exportar copia completa</button>
+   <label for="restoreFile">Restaurar desde una copia JSON</label>
+   <input id="restoreFile" type="file" accept="application/json">
+   <p class="note" id="backupStatus" aria-live="polite"></p>
+  </div>
+ </section>
+</main>
+<footer>UnCent Bruxelles · Un archivo personal de portales y detalles urbanos.</footer>
+
+<script>
+const DB='uncient-bruxelles-db', STORE='photos', META='records';
+let db, selectedNumber=1, records={};
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});if(!d.objectStoreNames.contains(META))d.createObjectStore(META,{keyPath:'number'});};r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function tx(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
+function getAll(store){return new Promise((res,rej)=>{const r=tx(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(store,obj){return new Promise((res,rej)=>{const r=tx(store,'readwrite').put(obj);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function del(store,key){return new Promise((res,rej)=>{const r=tx(store,'readwrite').delete(key);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function uid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()}
+function exifMeta(buf){
+ const v=new DataView(buf); if(v.byteLength<4||v.getUint16(0)!==0xffd8)return {};
+ let p=2, tiff=null, little=false;
+ while(p+4<v.byteLength){if(v.getUint8(p)!==0xff)break;const marker=v.getUint8(p+1),len=v.getUint16(p+2);if(marker===0xe1&&v.getUint32(p+4)===0x45786966){tiff=p+10;break;}p+=2+len;}
+ if(tiff===null)return {};
+ if(v.getUint16(tiff)===0x4949)little=true;else if(v.getUint16(tiff)!==0x4d4d)return {};
+ const u16=o=>v.getUint16(o,little),u32=o=>v.getUint32(o,little);
+ const ifd0=tiff+u32(tiff+4);let exif=null,gps=null;
+ function entries(off){let out={};const n=u16(off);for(let i=0;i<n;i++){let q=off+2+i*12;out[u16(q)]={type:u16(q+2),count:u32(q+4),value:q+8,raw:u32(q+8)}}return out}
+ const a=entries(ifd0);if(a[0x8769])exif=tiff+a[0x8769].raw;if(a[0x8825])gps=tiff+a[0x8825].raw;
+ let date='';if(exif){const e=entries(exif);if(e[0x9003]){const z=e[0x9003],off=tiff+z.raw;date=new TextDecoder().decode(new Uint8Array(buf,off,Math.min(z.count,30))).replace(/\0/g,'')}}
+ let lat=null,lon=null;
+ if(gps){const g=entries(gps);function ascii(tag){let z=g[tag];return z?String.fromCharCode(...new Uint8Array(buf,tiff+z.raw,z.count)).replace(/\0/g,''):''}
+ function rat(tag){let z=g[tag];if(!z)return null;let off=tiff+z.raw;let vals=[];for(let i=0;i<3;i++){let a=u32(off+i*8),b=u32(off+i*8+4);vals.push(b?a/b:0)}return vals[0]+vals[1]/60+vals[2]/3600}
+ lat=rat(2);lon=rat(4);if(ascii(1)==='S')lat=-lat;if(ascii(3)==='W')lon=-lon;
+ }
+ return {date,gps:lat!==null&&lon!==null?{lat,lon}:null};
+}
+function numberOptions(){for(let n=1;n<=100;n++){let o=document.createElement('option');o.value=n;o.textContent='Nº '+n;$('assignNumber').append(o)}}
+async function refresh(){const photos=await getAll(STORE), rs=await getAll(META);records={};rs.forEach(r=>records[r.number]=r);$('countPhotos').textContent=photos.length;$('countNumbers').textContent=new Set(photos.map(p=>p.number)).size;$('countChosen').textContent=rs.filter(r=>r.chosenId).length;renderGrid(photos);renderDiamond(photos)}
+function renderGrid(photos){const f=$('filter').value,el=$('numberGrid');el.innerHTML='';for(let n=1;n<=100;n++){const list=photos.filter(p=>p.number===n),rec=records[n]||{};if(f==='with'&&!list.length||f==='without'&&list.length||f==='chosen'&&!rec.chosenId)continue;const tile=document.createElement('div');tile.className='tile';const chosen=list.find(p=>p.id===rec.chosenId)||list[0];if(chosen){const img=document.createElement('img');img.src=URL.createObjectURL(chosen.blob);tile.append(img)}else{const blank=document.createElement('div');blank.style.cssText='aspect-ratio:1;background:#eee8dd;display:grid;place-items:center;color:#aaa;font:12px Arial';blank.textContent='—';tile.append(blank)}const title=document.createElement('div');title.className='num';title.textContent=String(n).padStart(2,'0');tile.append(title);const small=document.createElement('small');small.textContent=list.length+' foto'+(list.length===1?'':'s')+(rec.chosenId?' · elegida':'');tile.append(small);const b=document.createElement('button');b.textContent='Abrir ficha';b.onclick=()=>openDetail(n,photos);tile.append(b);el.append(tile)}}
+async function openDetail(n,photos){selectedNumber=n;$('detail').classList.remove('hidden');$('detailTitle').textContent='Número '+n;const rec=records[n]||{};$('address').value=rec.address||'';$('notes').value=rec.notes||'';const area=$('detailPhotos');area.innerHTML='';photos.filter(p=>p.number===n).forEach(p=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0';const im=document.createElement('img');im.src=URL.createObjectURL(p.blob);im.style.cssText='width:76px;height:76px;object-fit:cover';row.append(im);const info=document.createElement('div');info.style.flex='1';const d=document.createElement('div');d.style.font='12px Arial';d.textContent=(p.date||'Fecha no disponible')+(p.gps?' · GPS disponible':' · Sin GPS');info.append(d);if(p.gps){const a=document.createElement('div');a.style.cssText='font:11px Arial;color:var(--muted);margin-top:4px';a.textContent=p.gps.lat.toFixed(5)+', '+p.gps.lon.toFixed(5);info.append(a)}row.append(info);const choose=document.createElement('button');choose.className='secondary';choose.textContent=(rec.chosenId===p.id)?'Elegida':'Elegir';choose.onclick=async()=>{rec.chosenId=p.id;await put(META,{number:n,...rec});await refresh();await openDetail(n,await getAll(STORE))};row.append(choose);const remove=document.createElement('button');remove.className='secondary';remove.textContent='×';remove.onclick=async()=>{await del(STORE,p.id);if(rec.chosenId===p.id)delete rec.chosenId;await put(META,{number:n,...rec});await refresh();await openDetail(n,await getAll(STORE))};row.append(remove);area.append(row)});$('detail').scrollIntoView({behavior:'smooth',block:'start'})}
+$('saveDetails').onclick=async()=>{const old=records[selectedNumber]||{};await put(META,{...old,number:selectedNumber,address:$('address').value,notes:$('notes').value});await refresh();$('importStatus').textContent='Ficha del número '+selectedNumber+' guardada.'};
+$('photoFiles').onchange=async e=>{const files=[...e.target.files];let ok=0;for(const file of files){try{const buf=await file.arrayBuffer(),meta=exifMeta(buf);await put(STORE,{id:uid(),number:Number($('assignNumber').value),name:file.name,blob:file,date:meta.date||new Date(file.lastModified).toISOString().slice(0,10),gps:meta.gps});ok++}catch(err){console.error(err)}}$('importStatus').textContent=ok+' fotografía(s) importada(s). Puedes cambiar cada una de número desde su ficha en una siguiente versión.';e.target.value='';await refresh()};
+$('filter').onchange=refresh;
+function renderDiamond(photos){const svg=$('diamondSvg');svg.innerHTML='';const ns='http://www.w3.org/2000/svg',rows=[1,2,3,4,5,6,7,8,9,10,9,8,7,6,5,4,3,2,1];let n=1;rows.forEach((count,r)=>{for(let c=0;c<count;c++){const x=180+(c-(count-1)/2)*33,y=5+r*32;const rect=document.createElementNS(ns,'rect');rect.setAttribute('x',x-14);rect.setAttribute('y',y);rect.setAttribute('width',28);rect.setAttribute('height',27);rect.setAttribute('rx',1);rect.setAttribute('fill',photos.some(p=>p.number===n)?'#e5d9c5':'#fffdf8');rect.setAttribute('stroke','#c9bead');svg.append(rect);const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y+17);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','10');t.setAttribute('fill','#252722');t.textContent=n++;svg.append(t)}})}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('exportBackup').onclick=async()=>{const ps=await getAll(STORE),rs=await getAll(META);const out={app:'UnCent Bruxelles',version:1,exportedAt:new Date().toISOString(),records:rs,photos:[]};for(let p of ps){const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(p.blob)});out.photos.push({...p,blob:undefined,data})}download('uncient-bruxelles-backup.json',new Blob([JSON.stringify(out)],{type:'application/json'}));$('backupStatus').textContent='Copia exportada. Guarda el archivo en iCloud Drive o Archivos.'};
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());for(const r of data.records||[])await put(META,r);for(const p of data.photos||[]){const blob=await (await fetch(p.data)).blob();await put(STORE,{...p,blob,data:undefined})}await refresh();$('backupStatus').textContent='Copia restaurada correctamente.'}catch(err){$('backupStatus').textContent='No se pudo restaurar este archivo.'}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('secondary',x!==b))});
+(async()=>{await openDB();numberOptions();await refresh()})().catch(e=>alert('No se pudo iniciar el almacenamiento local: '+e.message));
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+</script>
+</body></html>
