@@ -1,9 +1,0 @@
-{
-  "name": "UnCent Bruxelles",
-  "short_name": "UnCent",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#f4f0e8",
-  "theme_color": "#f4f0e8",
-  "description": "Archivo fotográfico de los 100 primeros números de portal de Bruxelles."
-}
